@@ -33,6 +33,7 @@ document.addEventListener("DOMContentLoaded", () => {
   let uploadedBufferCountMarker = null;
   let searchResultMarker = null;
   let selectedPolygonLayer = null;
+  let transitLineBufferLayer = null;
 
   const geocodeCache = {};
   let latestAddressResults = [];
@@ -291,6 +292,51 @@ document.addEventListener("DOMContentLoaded", () => {
     document.body.removeChild(link);
   }
 
+  function getCompaniesInsidePolygonFeature(polygonFeature) {
+    const companiesInsidePolygon = [];
+
+    companyPointLayer.eachLayer((companyMarker) => {
+      const latlng = companyMarker.getLatLng();
+      const point = turf.point([latlng.lng, latlng.lat]);
+
+      if (turf.booleanPointInPolygon(point, polygonFeature)) {
+        companiesInsidePolygon.push(companyMarker.feature.properties);
+      }
+    });
+
+    return companiesInsidePolygon;
+  }
+
+  function extractPolygonFeatureFromBufferResult(bufferResult) {
+    if (!bufferResult) return null;
+
+    if (bufferResult.type === "Feature" && bufferResult.geometry) {
+      return bufferResult;
+    }
+
+    if (bufferResult.type === "FeatureCollection" && Array.isArray(bufferResult.features) && bufferResult.features.length > 0) {
+      return bufferResult.features[0];
+    }
+
+    return null;
+  }
+
+  function displayTransitLineBuffer(bufferFeature) {
+    if (transitLineBufferLayer) {
+      map.removeLayer(transitLineBufferLayer);
+      transitLineBufferLayer = null;
+    }
+
+    transitLineBufferLayer = L.geoJSON(bufferFeature, {
+      style: {
+        color: "#FF0000",
+        fillColor: "#FF0000",
+        fillOpacity: 0.2,
+        weight: 2,
+      },
+    }).addTo(map);
+  }
+
   function removeMarkerChildrenFromLayer(layerGroup) {
     layerGroup.eachLayer((layer) => {
       if (layer instanceof L.Marker) {
@@ -440,9 +486,74 @@ document.addEventListener("DOMContentLoaded", () => {
       }
 
       const blackOutline = L.geoJSON(geometryFeature.geometry, { style: baseStrokeStyle });
-      const coloredLine = L.geoJSON(geometryFeature.geometry, { style: coloredStrokeStyle }).bindPopup(
-        `<strong>Nom de la ligne :</strong> ${lineRecord.nom_ligne}<br><strong>ID ligne :</strong> ${lineRecord.id_ligne}<br><strong>Mode :</strong> ${lineRecord.mode}`
-      );
+      const linePopupButtonClass = `export-line-buffer-${lineRecord.id_ligne}`;
+      const coloredLine = L.geoJSON(geometryFeature.geometry, { style: coloredStrokeStyle }).bindPopup(`
+        <strong>Nom de la ligne :</strong> ${lineRecord.nom_ligne}<br>
+        <strong>ID ligne :</strong> ${lineRecord.id_ligne}<br>
+        <strong>Mode :</strong> ${lineRecord.mode}<br><br>
+        <button type="button" class="${linePopupButtonClass}">Exporter entreprises (buffer 300 m)</button>
+      `);
+
+      coloredLine.on("popupopen", (event) => {
+        const popupElement = event.popup.getElement();
+        const exportButton = popupElement?.querySelector(`.${linePopupButtonClass}`);
+        if (!exportButton) return;
+
+        exportButton.addEventListener("click", () => {
+          console.info("[EXPORT_LIGNE] Début export buffer 300 m", {
+            lineNumber,
+            lineId: lineRecord.id_ligne,
+            geometryType: geometryFeature.geometry?.type,
+          });
+
+          let lineBufferResult;
+          try {
+            lineBufferResult = turf.buffer(geometryFeature.geometry, 0.3, { units: "kilometers" });
+          } catch (error) {
+            console.error("[EXPORT_LIGNE] Erreur turf.buffer", error);
+            showMessageModal("Erreur : impossible de générer la zone tampon de 300 mètres autour de cette ligne. Regardez la console (F12) et partagez les logs.", true);
+            return;
+          }
+
+          const lineBufferFeature = extractPolygonFeatureFromBufferResult(lineBufferResult);
+          if (!lineBufferFeature || !lineBufferFeature.geometry) {
+            console.error("[EXPORT_LIGNE] Buffer invalide", lineBufferResult);
+            showMessageModal("Erreur : buffer invalide. Regardez la console (F12) et partagez les logs.", true);
+            return;
+          }
+
+          console.info("[EXPORT_LIGNE] Buffer généré", {
+            bufferType: lineBufferResult.type,
+            geometryType: lineBufferFeature.geometry.type,
+          });
+
+          displayTransitLineBuffer(lineBufferFeature);
+
+          let companiesInsideBuffer = [];
+          try {
+            companiesInsideBuffer = getCompaniesInsidePolygonFeature(lineBufferFeature);
+          } catch (error) {
+            console.error("[EXPORT_LIGNE] Erreur lors du filtrage des entreprises", error);
+            showMessageModal("Erreur pendant le filtrage des entreprises. Regardez la console (F12) et partagez les logs.", true);
+            return;
+          }
+
+          console.info("[EXPORT_LIGNE] Filtrage terminé", {
+            lineNumber,
+            companyCount: companiesInsideBuffer.length,
+          });
+
+          if (companiesInsideBuffer.length > 0) {
+            showMessageModal(
+              `Cette zone tampon de 300 m contient ${companiesInsideBuffer.length} entreprise(s). Un fichier .csv contenant cette liste sera disponible dans vos fichiers de téléchargement après la fermeture de cette fenêtre.`,
+              false,
+              () => exportObjectsToCsv(companiesInsideBuffer, `entreprises_ligne_${lineNumber}_buffer300m.csv`)
+            );
+          } else {
+            showMessageModal("Aucune entreprise trouvée dans cette zone tampon de 300 mètres.", true);
+          }
+        });
+      });
 
       const combinedLineLayer = L.layerGroup([blackOutline, coloredLine]).addTo(transitLineGroup);
 
