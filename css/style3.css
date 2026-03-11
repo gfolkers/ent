@@ -1,0 +1,252 @@
+/* --- Reset Global --- */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body, html {
+    margin: 0;
+    padding: 0;
+    font-family: Arial, Helvetica, sans-serif;
+    font-size: 16px;
+    color: #2b2b2b;
+    line-height: 1.5;
+    background-color: #f2f2f2;
+}
+
+/* --- Map Styling --- */
+#map {
+    height: 100vh;
+    width: 75%;
+    position: relative;
+    z-index: 1;
+    background-color: #ffffff;
+    float: right;
+    box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+}
+
+/* --- Sidebar --- */
+#sidebar {
+    width: 25%;
+    margin: 15px;
+    background-color: #ffffff;
+    padding: 20px;
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+    border-radius: 8px;
+    overflow-y: auto;
+    position: fixed;
+    top: 10px;
+    left: 10px;
+    bottom: 10px;
+    z-index: 999;
+    max-height: calc(100vh - 20px);
+}
+
+/* --- Sidebar Text Styling --- */
+#sidebar h4, #sidebar h5, #sidebar h6, .h7-contact {
+    font-weight: 400;
+    color: #333;
+    margin: 8px 0;
+    text-align: left;
+}
+
+#sidebar h4 {
+    font-size: 1.25rem;
+}
+
+#sidebar h5 {
+    font-size: 1rem;
+    margin-left: 15px;
+}
+
+#sidebar h6 {
+    font-size: 0.9rem;
+    margin-left: 30px;
+    color: #555;
+}
+
+.h7-contact {
+    font-size: 0.85rem;
+    margin-left: 15px;
+    color: #666;
+}
+
+/* --- Typography --- */
+h2 {
+    font-size: 1.8rem;
+    font-weight: bold;
+    color: #2a72d6;
+    margin: 10px 0;
+}
+
+h3 {
+    font-size: 1.4rem;
+    font-weight: 400;
+    color: #444;
+    margin-bottom: 10px;
+}
+
+p {
+    font-size: 0.95rem;
+    color: #555;
+    margin-bottom: 15px;
+}
+
+/* --- Details Section --- */
+details {
+    margin-bottom: 15px;
+    background-color: #f9f9f9;
+    border: 1px solid #ddd;
+    border-radius: 5px;
+    overflow: hidden;
+}
+
+summary {
+    font-size: 1rem;
+    font-weight: bold;
+    padding: 10px;
+    background-color: #e8e8e8;
+    cursor: pointer;
+    border-bottom: 1px solid #ddd;
+}
+
+summary:hover {
+    background-color: #e1e1e1;
+}
+
+details[open] summary {
+    background-color: #d6e6f5;
+}
+
+details div {
+    padding: 15px;
+    font-size: 0.95rem;
+    color: #444;
+    background-color: #ffffff;
+}
+
+/* --- Table Styling --- */
+table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+th, td {
+    text-align: left;
+    padding: 10px;
+    border-bottom: 1px solid #ddd;
+}
+
+th {
+    background-color: #f7f7f7;
+    font-weight: 600;
+}
+
+td {
+    background-color: #ffffff;
+    color: #555;
+}
+
+/* --- Form Inputs --- */
+input[type="text"], input[type="range"], select, textarea {
+    width: 100%;
+    padding: 8px;
+    border: 1px solid #ccc;
+    border-radius: 4px;
+    margin-top: 5px;
+    font-size: 1rem;
+    background-color: #fafafa;
+    transition: border-color 0.2s ease-in-out;
+}
+
+input[type="text"]:focus, select:focus, textarea:focus {
+    border-color: #0078d7;
+    outline: none;
+    background-color: #ffffff;
+}
+
+input[type="range"] {
+    -webkit-appearance: none;
+    width: 100px;
+    height: 4px;
+    background: #ddd;
+    border-radius: 5px;
+    cursor: pointer;
+}
+
+input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    height: 12px;
+    width: 12px;
+    border-radius: 50%;
+    background: #0078d7;
+}
+
+/* --- Info Icons --- */
+.info-icon {
+    position: relative;
+    cursor: pointer;
+    margin-left: 5px;
+}
+
+.info-icon::after {
+    content: 'ℹ';
+    display: inline-block;
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    text-align: center;
+    line-height: 20px;
+    background-color: #0078d7;
+    color: white;
+    font-size: 12px;
+}
+
+.info-icon:hover::before {
+    content: attr(data-info);
+    display: block;
+    position: absolute;
+    top: -30px;
+    left: 25px;
+    padding: 10px;
+    background-color: #333;
+    color: white;
+    border-radius: 4px;
+    font-size: 0.9rem;
+    white-space: nowrap;
+    z-index: 9999;
+}
+
+/* --- Checkboxes --- */
+#layerControls label {
+    display: flex;
+    align-items: center;
+    font-size: 0.9rem;
+    color: #444;
+}
+
+#layerControls input[type="checkbox"] {
+    margin-right: 10px;
+    transform: scale(1.2);
+}
+
+/* --- Mobile Responsiveness --- */
+@media (max-width: 768px) {
+    #sidebar {
+        width: 100%;
+        position: relative;
+        margin: 0;
+        top: 0;
+    }
+
+    #map {
+        width: 100%;
+        float: none;
+        height: 50vh;
+    }
+
+    #toggleSidebarButton {
+        display: none;
+    }
+}

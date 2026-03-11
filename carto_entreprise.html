@@ -1,0 +1,312 @@
+<!-- Grégoire Folkers Gay- Tisséo- 05122023 -->
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0&icon_names=gondola_lift" />
+    <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" />
+    <script src="https://cdn.jsdelivr.net/npm/@turf/turf/turf.min.js"></script>
+    <meta charset="UTF-8">
+    <title>Outils carto entreprises</title>
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.7.1/dist/leaflet.css"/>
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css"> 
+	
+</head>
+<body>
+<div id="map"></div>
+
+<div id="autocomplete-container">
+<div id="beta-label">BETA</div>
+    <input id="search-input" type="text" list="autocomplete-options" placeholder="Rechercher une entreprise ou une adresse...">
+    <div id="autocomplete-list"></div>
+</div>
+<datalist id="autocomplete-options"></datalist>
+
+<div id="sidebar">
+
+    <!-- Zoom Controls -->
+    <div class="zoom-controls">
+        <div id="zoomIn" class="zoom-button">+</div>
+        <div id="zoomOut" class="zoom-button">-</div>
+    </div>
+
+    <!-- Settings Controls -->
+    <div class="settings-controls">
+        <div id="settingsMap" class="settings-button">
+            <span class="material-symbols-outlined">settings</span>
+        </div>
+        <div id="refresh" class="settings-button">
+            <span class="material-symbols-outlined">autorenew</span>
+        </div>
+    </div>
+
+    <!-- Grandes Entreprises Section -->
+    <p><h2>Les entreprises</h2></p>
+    <p><h3>Ressort Territorial de Tisséo</h3></p>
+
+    <details open>
+        <summary>
+            Affichage des entreprises
+            <span class="info-icon" data-info="Les entreprises qui figurent sur cette carte sont issues de la base SIREN (30 novembre 2023). Elles concernent les entreprises de + 50 de employés. La carte de chaleur s'appuie sur la valeur moyenne de la tranche d'effectif de l'entreprise."></span>
+        </summary>
+        <div class="checkbox-container">
+            <input type="checkbox" id="entrepriseCheckbox" checked>
+            <label for="entrepriseCheckbox">
+                Entreprises de + 20 employés par cluster 
+                <img src="img/cluster.svg" width="25px" align="center"/>
+            </label>
+        </div>
+        <p><h6>ou</h6></p>
+        <div class="checkbox-container">
+            <input type="checkbox" id="plus100EmployesCheckbox">
+            <label for="plus100EmployesCheckbox">
+                Entreprises de + de 100 employés
+                <img src="img/100.png" width="20px" align="center"/>
+            </label>
+        </div>
+        <div class="checkbox-container">
+            <input type="checkbox" id="50to99EmployesCheckbox">
+            <label for="50to99EmployesCheckbox">
+                Entreprises entre 20 et 99 employés
+                <img src="img/50.png" align="center"/>
+            </label>
+        </div>
+        <hr style="border: none; border-top: 1px solid #ddd; width: 100%;">
+        <div class="checkbox-container">
+            <input type="checkbox" id="heatmapCheckbox">
+            <label for="heatmapCheckbox">Carte chaleur nombre employés (Heatmap)</label>
+            <p>
+                <input type="range" min="0" max="100" value="35" id="radiusSlider">
+                <font size="2">Rayon</font>
+            </p>
+            <p>
+                <input type="range" min="0" max="200" value="20" id="opacityMultiplierSlider">
+                <font size="2">Intensité</font>
+            </p>
+        </div>
+    </details>
+
+    <!-- Réseau Tisséo actuel Section -->
+    <details>
+        <summary>
+            Affichage réseau Tisséo
+            <span class="info-icon" data-info="Permet d'afficher les lignes et les arrêts physique du réseau tisséo de la semaine en cours. Source : Toulouse Métropole Opendata."></span>
+        </summary>
+        <div class="checkbox-container">
+            <div>
+                <form id="busLineForm">
+                    <label for="lineNumberInput">Numéro de ligne :</label>
+                    <input type="text" id="lineNumberInput" placeholder="Ex : L1">
+                    <button type="submit">Afficher</button>
+                </form>
+                <hr class="separator-line">
+                <div id="linesList"></div>
+            </div>
+        </div>
+    </details>
+
+    <!-- Sélection rapide des entreprises Section -->
+    <details>
+        <summary>
+            Sélection rapide des entreprises
+            <span class="info-icon" data-info="Permet de sélectionner rapidement des entreprises à l'aide d'un rectangle ou d'un polygone"></span>
+        </summary>
+        <div>
+            <p>
+                <button id="drawPolygonButton">Sélection avec un polygone</button>
+                <span id="polygonTooltip" class="tooltip-instructions"></span>
+            </p>
+            <p>
+                <button id="drawRectangleButton">Sélection avec un rectangle</button>
+                <span id="rectangleTooltip" class="tooltip-instructions"></span>
+            </p>
+            <button id="cancelDrawButton">Annuler le tracé</button>
+        </div>
+    </details>
+
+    <!-- Ajouter fichier tracé de ligne Section -->
+    <details>
+        <summary>Sélection des entreprises avec un tracé de ligne
+			<span class="info-icon" data-info="Sélectionner un fichier tracé au format geojson, faire apparaitre sa zone de chalandise et exporter un fichier entreprise."></span>
+        </summary>
+		<br />
+        <div style="display: flex; align-items: center;">
+            <input type="file" id="geojsonFileInput" accept=".geojson">
+        </div>
+        <div class="checkbox-container" id="bufferControls" style="display: none;">
+            <p></p>
+            <div style="margin-left: 4px;">
+                <input type="checkbox" id="bufferCheckbox" disabled>
+                <label for="bufferCheckbox">
+                    <h5>Afficher la zone de chalandise</h5>
+                </label>
+            </div>
+            <div>
+                <input type="range" id="bufferSlider" min="100" max="600" value="300" step="100" disabled>
+                <span id="bufferValue">300</span>
+                <font size="2">mètres</font>
+                <p>
+                    <button id="exportBuffer" disabled>Export .csv</button>
+                    <button id="removeGeojson" style="margin: 0; padding: 0; border: none; background: none; display: none;">
+                        <span class="material-symbols-outlined" style="font-size: 18px;">delete</span>
+                    </button>
+                </p>
+            </div>
+        </div>
+    </details>
+
+    <!-- Isochrones Section -->
+    <details disabled>
+        <summary style="position: relative;">
+            Isochrones
+            <span id="upcoming-label">UPCOMING!</span>
+        </summary>
+        <br />
+        <div id="transportControls">
+            <label>
+                <input type="radio" name="transportMode" value="foot-walking" checked>
+                <span class="material-symbols-outlined">directions_walk</span>
+            </label>
+            <span class="vertical-line"></span>
+            <label>
+                <input type="radio" name="transportMode" value="cycling-regular">
+                <span class="material-symbols-outlined">pedal_bike</span>
+            </label>
+            <span class="vertical-line"></span>
+            <label>
+                <input type="radio" name="transportMode" value="cycling-electric">
+                <span class="material-symbols-outlined">electric_bike</span>
+            </label>
+            <span class="vertical-line"></span>
+            <label>
+                <input type="radio" name="transportMode" value="driving-car">
+                <span class="material-symbols-outlined">directions_car</span>
+            </label>
+        </div>
+        <div id="accessibilityControls">
+            <label><input type="checkbox" value="300"> 5 min.</label>
+            <label><input type="checkbox" value="600"> 10 min.</label>
+            <label><input type="checkbox" value="900"> 15 min.</label>
+            <label><input type="checkbox" value="1200"> 20 min.</label>
+        </div>
+        <button id="chalandiseButton">Créer des isochrones</button>
+        <button id="clearZones">
+            <span class="material-symbols-outlined">delete</span>
+        </button>
+        <button id="drawLineButton">Dessiner une ligne</button>
+    </details>
+
+    <!-- Help Section -- ce n'est plus d'actualité
+    <details>
+        <summary style="display: flex; align-items: center; color: grey">
+            <span class="material-symbols-outlined" style="font-size: 24px; margin-right: 8px;">help</span>Besoin d'aide
+        </summary>
+
+        <!-- Help for CSV Files
+        <details>
+            <summary><b>Fichier .csv</b></summary>
+            <div class="help-instructions">
+                <p>Les fichiers .csv exportés peuvent être ouverts dans Excel. Pour lire correctement le code SIRET :</p>
+                <ul>
+                    <li>Selectionner les données Siret de la colonne (F)</li>
+                    <li>Cliquez droit puis Format de Cellule</li>
+                    <li>Sélectionner Nombre et mettre 0 décimale</li>
+                </ul>
+            </div>
+        </details>
+    </details> -->
+
+</div>
+
+
+<!-- Div rétractable -->
+<div id="settings-panel">
+  <div class="mode-selection">
+    <span class="material-symbols-outlined">light_mode</span>
+    <label class="slider-container">
+      <input type="checkbox" id="mode-slider">
+      <span class="slider"></span>
+    </label>
+    
+	<span class="material-symbols-outlined">dark_mode</span>
+  </div>
+
+  <!-- contrôle d'opacité -->
+<div class="opacity-control">
+  <span class="material-symbols-outlined left-icon">light_mode</span>
+  <input type="range" min="0" max="1" step="0.1" value="1" id="baseLayerOpacitySlider" style="width: 7vh;">
+  <span class="material-symbols-outlined right-icon">light_mode</span>
+</div>
+</div>
+
+
+
+
+
+
+
+
+
+
+    <!-- Feuille de style CSS pour Leaflet -->
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.7.1/dist/leaflet.css" />
+	
+<script src="https://unpkg.com/leaflet@1.7.1/dist/leaflet.js"></script>
+
+<link rel="stylesheet" href="https://unpkg.com/leaflet-draw@1.0.4/dist/leaflet.draw.css" />
+<script src="js/draw.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/turf/6.5.0/turf.min.js"></script>
+
+
+	<!-- Feuille de style CSS pour MarkerCluster -->
+<link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.1/dist/MarkerCluster.css" />
+<link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.1/dist/MarkerCluster.Default.css" />
+
+<!-- Fichier JavaScript de MarkerCluster -->
+<script src="https://unpkg.com/leaflet.markercluster@1.5.1/dist/leaflet.markercluster.js"></script>
+<!-- Fichier JavaScript de heatmap -->
+<script src="js/HeatLayer.js"></script>
+<script src="js/leaflet-heat.js"></script>	
+<!-- Fichier JavaScript des geojson -->
+<script src="js/maskPtu.js"></script>
+<script src="js/data.js"></script>
+<!-- Fichier apps js -->
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  const settingsButton = document.querySelector('#settingsMap'); // Bouton Settings
+  const settingsPanel = document.querySelector('#settings-panel'); // Panneau des réglages
+
+  // Basculer entre actif/rétracté au clic
+  settingsButton.addEventListener('click', () => {
+    settingsPanel.classList.toggle('retracted'); // Ajoute/Retire la classe "retracted"
+	settingsButton.classList.toggle('active-button');
+  });
+});
+
+
+
+  // Sélectionnez les éléments DOM
+  const heatmapCheckbox = document.getElementById('heatmapCheckbox');
+  const radiusSlider = document.getElementById('radiusSlider');
+  const opacityMultiplierSlider = document.getElementById('opacityMultiplierSlider');
+
+  // Désactiver les sliders au chargement de la page
+  radiusSlider.disabled = true;
+  opacityMultiplierSlider.disabled = true;
+
+  // Écoutez les changements de la case à cocher
+  heatmapCheckbox.addEventListener('change', function() {
+    // Si la case à cocher n'est pas cochée, désactivez les sliders, sinon activez-les
+    if (!this.checked) {
+      radiusSlider.disabled = true;
+      opacityMultiplierSlider.disabled = true;
+    } else {
+      radiusSlider.disabled = false;
+      opacityMultiplierSlider.disabled = false;
+    }
+  });
+</script>
+<script src="js/main.js"></script>
+</body>
+</html>

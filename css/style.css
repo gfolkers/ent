@@ -1,0 +1,975 @@
+:root {
+    /* Couleurs principales */
+    --blue-primary: #0056b3;
+    --degrade-tisseo: linear-gradient(90deg, #ff0066, #f05400); /* Bleu utilisé pour les titres, boutons, éléments actifs */
+}
+
+#map {
+    height: 100vh;
+	width: 100%;
+    float: right;
+    position: relative;
+    z-index: 1;
+    background-color: white;
+}
+
+body, html {
+    margin: 0;
+    padding: 0;
+    font-family: 'Roboto', sans-serif;
+    color: #333;
+    background-color: #f4f7f9;
+}
+
+
+
+h2 {
+    font-size: 2rem;
+    font-weight: 700;
+    color: var(--blue-primary);
+    margin-bottom: -10px;
+    margin-top: -10px;
+}
+
+h3 {
+    font-size: 1.3rem;
+    font-weight: 400;
+    color: #555555;
+    margin-bottom: 10px;
+}
+
+
+
+
+/* Style de l'étiquette "Prochainement" */
+#upcoming-label {
+    position: absolute;
+    top: 8px; /* Position relative à l'élément parent */
+    right: 10px; /* Aligné sur le côté droit de la section */
+    font-size: 10px; /* Texte en petit */
+    font-weight: bold; /* Texte en gras */
+    color: var(--blue-primary); /* Couleur bleu primaire */
+    background: #f0f8ff; /* Fond clair (jaune dé-saturé) */
+    padding: 2px 5px; /* Espacement intérieur pour le texte */
+    border-radius: 3px; /* Coins arrondis */
+    z-index: 1001; /* Assure que ça s'affiche devant les autres éléments */
+    text-transform: uppercase; /* Texte en majuscule */
+}
+
+
+#beta-label {
+    position: absolute;
+    top: 8px; /* Position au-dessus de la barre de recherche */
+    right: 10px; /* Aligné avec la barre de recherche */
+    font-size: 10px; /* Texte en petit */
+    font-weight: bold; /* Texte en gras */
+    color: var(--blue-primary); /* Bleu */
+    background: #f0f8ff; /* Fond clair pour mettre en avant */
+    padding: 2px 5px; /* Espacement intérieur du texte BETA */
+    border-radius: 3px; /* Arrondi pour le fond */
+    z-index: 1001; /* Assurer qu'il apparaît au-dessus */
+}
+
+/* Styles pour le conteneur d'autocomplétion sur la carte */
+#autocomplete-container {
+    position: absolute;
+    top: 20px;           /* Distance depuis le haut de la carte */
+    right: 20px;           /* Centre horizontalement */
+    width: 80%;          /* Largeur de la barre (ajustable) */
+    max-width: 500px;    /* Largeur maximale */
+    z-index: 1000;	/* S'assure que la barre apparaît au-dessus de la carte */
+}
+
+#search-input {
+    width: 100%;
+    padding: 10px 15px;
+    box-sizing: border-box;
+    border: 2px solid var(--blue-primary);
+    border-radius: 4px;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.3);
+    font-size: 16px;
+}
+
+#search-input:focus {
+    outline: none;
+    border: 2px solid var(--blue-primary);
+	box-shadow: 0 0 6px #007bff;
+    
+}
+
+
+
+#autocomplete-list {
+    display: none;
+    width: 100%;
+    max-height: 300px;
+    overflow-y: auto;
+    background: white;
+    border: 1px solid #ccc;
+    border-radius: 0 0 4px 4px;
+    z-index: 1000;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.3);
+}
+
+.autocomplete-header {
+    background-color: #f0f0f0;
+    padding: 8px 15px;
+    font-weight: bold;
+    color: #555;
+    border-bottom: 1px solid #ddd;
+}
+
+.autocomplete-item {
+    padding: 10px 15px;
+    cursor: pointer;
+    border-bottom: 1px solid #eee;
+}
+
+.autocomplete-item:hover {
+    background-color: #f5f5f5;
+}
+
+.autocomplete-no-result {
+    padding: 10px 15px;
+    color: #888;
+    font-style: italic;
+}
+
+
+.settings-controls {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            display: flex;
+            flex-direction: column;
+        }
+        .settings-button {
+            background-color: #fff;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            color: var(--blue-primary);
+			width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 5px;
+            cursor: pointer;
+            font-size: 18px;
+            font-weight: bold;
+        }
+        .settings-button:hover {
+            background-color: #f0f0f0;
+        }
+		
+		/* État activé (le panneau est visible) */
+		.settings-button.active-button {
+			background-color: var(--blue-primary); /* Fond bleu primaire */
+			color: #fff; /* Texte ou icône en blanc */
+			border: none; /* Supprimer la bordure pour uniformiser le style */
+		}
+
+/* Settings panel styling - déployé par défaut */
+#settings-panel {
+  position: fixed;
+  border: 7px solid var(--blue-primary);
+  top: 20px;
+  left: 20%; /* Déployée à gauche, ajuster ce pourcentage pour déplacer votre panneau */
+  width: 7%; /* Ajustable */
+  height: 7.1%; /* Ajustable */
+  background-color: #ffffff;
+  box-shadow: -2px 0 8px rgba(0, 0, 0, 0.3);
+  transition: left 0.3s ease; /* Animation uniquement sur 'left' */
+  z-index: 88;
+  padding: 20px;
+  border-radius: 15px 15px 15px 15px;
+  overflow-y: auto;
+  overflow: hidden;
+}
+
+#settings-panel::-webkit-scrollbar {
+  display: none; /* Cache la scrollbar (Chrome, Safari, Edge) */
+}
+
+#settings-panel {
+  -ms-overflow-style: none;  /* Cache la scrollbar (Internet Explorer) */
+  scrollbar-width: none;     /* Cache la scrollbar (Firefox) */
+}
+
+/* Le panneau rétracté - "repliable à gauche de 30%" */
+#settings-panel.retracted {
+  left: 30%; /* Rétracte le panneau */
+}
+
+/* Mode selection area (dark/light mode) */
+.mode-selection {
+  display: flex;
+  align-items: center;
+  justify-content: space-around;
+  margin-top: 0;
+}
+
+.material-symbols-outlined {
+  font-size: 24px;
+}
+
+/* Slider styling */
+.slider-container {
+  position: relative;
+  display: inline-block;
+  width: 50px;
+  height: 25px;
+}
+
+.slider-container input {
+  opacity: 0;
+  width: 0;
+  height: 0;
+}
+
+.slider {
+  position: absolute;
+  cursor: pointer;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background-color: #ccc;
+  transition: 0.4s;
+  border-radius: 16px;
+}
+
+.slider:before {
+  position: absolute;
+  content: "";
+  height: 16px; /* taille du cercle blanc */
+  width: 16px; /* taille du cercle blanc */
+  left: 4px;
+  bottom: 4px;
+  background-color: white;
+  transition: 0.4s;
+  border-radius: 50%;
+}
+
+input:checked + .slider {
+  background-color: var(--blue-primary);
+}
+
+input:checked + .slider:before {
+  transform: translateX(26px);
+}
+
+
+/* Nouvelle ligne de contrôle d'opacité */
+.opacity-control {
+  display: flex;
+  align-items: left;
+  margin-top: 20px;
+  margin-left : 0;
+}
+
+.opacity-control .left-icon {
+  opacity: 0.5; /* Icône gauche avec opacité réduite */
+  margin-right: 2px; /* Ajuste la marge à droite de l'icône gauche */
+}
+
+.opacity-control .right-icon {
+  opacity: 1; /* Icône droite avec opacité normale */
+  margin-left: 2px; /* Ajuste la marge à gauche de l'icône droite */
+}
+
+.opacity-control input[type="range"] {
+  -webkit-appearance: none;
+  width: 43px;
+  height: 17px;
+  margin: 0 10px;
+  background: var(--blue-primary);
+  border-radius: 16px;
+  border: 4px solid var(--blue-primary);
+  
+}
+
+.opacity-control input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: #ffffff;
+  cursor: pointer;
+}
+
+.opacity-control input[type="range"]::-moz-range-thumb {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: #ffffff;
+  cursor: pointer;
+}
+
+.opacity-control input[type="range"]:active::-webkit-slider-thumb {
+  background: #ffffff;
+}
+
+.opacity-control input[type="range"]:active::-moz-range-thumb {
+  background: #ffffff;
+}
+
+
+.opacity-control span {
+  font-size: 24px; /* Taille des icônes */
+  margin: 0 5px; /* Ajustez la distance avec le slider */
+}
+
+
+
+.zoom-controls {
+            position: absolute;
+            top: 10px;
+            right: 60px;
+            display: flex;
+            flex-direction: column;
+			z-index: 1500;
+        }
+        .zoom-button {
+            background-color: #fff;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            color: var(--blue-primary);
+			width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 5px;
+            cursor: pointer;
+            font-size: 18px;
+            font-weight: bold;
+        }
+        .zoom-button:hover {
+            background-color: #f0f0f0;
+        }
+
+/* --- Sidebar Styling --- */
+#sidebar {
+    width: 27%;
+    margin-left: 20px;
+    margin-top: 20px;
+    background-color: #ffffff;
+    box-shadow: 2px 0 8px rgba(0, 0, 0, 0.3);
+    padding: 10px;
+    overflow-y: scroll; /* Permet de scroller */
+    position: fixed;
+    top: 0;
+    left: 0;
+    z-index: 999;
+    border-radius: 15px;
+    max-height: 100vh; /* Ajuste la hauteur maximale de la sidebar */
+	border: 7px solid var(--blue-primary);
+ /* Pour Firefox */
+}
+
+
+
+
+
+
+
+
+#sidebar h4 {
+    font-family: 'Roboto', sans-serif;
+    font-weight: 200;
+    margin-left: 40px;
+    margin-top: -1em;
+}
+
+#sidebar h5 {
+    font-family: 'Roboto', sans-serif;
+    font-weight: 100;
+    margin-left: 25px;
+    margin-top: -20px;
+}
+
+#sidebar h6 {
+    font-family: 'Roboto', sans-serif;
+    font-weight: 200;
+    margin-left: 125px;
+    margin-top: 5px;
+}
+
+.h7-contact {
+    font-family: 'Roboto', sans-serif;
+    font-weight: 200;
+    margin-left: 20px;
+    margin-top: 0px;
+}
+
+/* Pour les navigateurs basés sur WebKit (Chrome, Edge, Safari) */
+::-webkit-scrollbar {
+  width: 8px; /* Largeur de la scrollbar */
+  height: 8px; /* Hauteur de la scrollbar (utile pour un scroll horizontal) */
+}
+
+::-webkit-scrollbar-track {
+  background: #f5f5f5; /* Couleur de l'arrière-plan de la scrollbar */
+  border-radius: 10px; /* Coins arrondis */
+}
+
+::-webkit-scrollbar-thumb {
+  background: #b0b0b0; /* Couleur de la poignée de la scrollbar */
+  border-radius: 10px; /* Coins arrondis */
+  
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #909090; /* Couleur de la poignée au survol */
+}
+
+/* Facultatif : scrollbar pour les zones actives */
+::-webkit-scrollbar-thumb:active {
+  background: #707070; /* Couleur de la poignée lorsqu'elle est active */
+}
+
+#layerControls {
+    margin-top: 20px;
+}
+
+#layerControls label {
+    display: flex;
+    align-items: center;
+}
+
+#layerControls input[type="checkbox"] {
+    transform: scale(1.5);
+    margin-right: 10px;
+    margin-left: 20px;
+}
+
+#toggleSidebarButton {
+    position: absolute;
+    top: 50%;
+    right: 0px;
+    transform: translateY(-50%);
+    padding: 5px;
+    background-color: #f0f0f0;
+    border: 1px solid #ccc;
+    border-radius: 5px;
+    cursor: pointer;
+    z-index: 9999;
+}
+
+.checkbox-container {
+    margin-left: 5px;
+}
+
+input[type="range"] {
+    margin-top: 0px;
+    margin-bottom: 5px;
+    width: 75px;
+    height: 10px;
+}
+
+.slider-label {
+    font-size: 12px;
+}
+
+.info-icon {
+    position: relative;
+}
+
+.info-icon::after {
+    content: 'ℹ';
+    display: inline-block;
+    width: 20px;
+    height: 20px;
+    background-color: grey;
+    color: white;
+    border-radius: 50%;
+    text-align: center;
+    line-height: 20px;
+    cursor: pointer;
+    position: absolute;
+    top: 0;
+    right: -30px;
+    z-index: 999;
+}
+
+.info-icon:hover::before {
+    content: attr(data-info);
+    display: block;
+    position: absolute;
+    background-color: lightgray;
+    padding: 10px;
+    border-radius: 5px;
+    width: 175px;
+    top: -10px;
+    z-index: 9999;
+    font-size: 11px;
+    font-family: 'Roboto', sans-serif;
+}
+
+/* Par défaut, cacher les .info-icon à l'intérieur des <details> */
+details .info-icon {
+    display: none;
+}
+
+/* Afficher les .info-icon seulement quand <details> est ouvert */
+details[open] .info-icon {
+    display: inline;
+}
+
+.buffer-label {
+    font-size: 36px;
+    font-weight: bold;
+    color: blue;
+    text-align: center;
+    animation: blink 2s infinite;
+    text-shadow: -1px -1px 0 #fff, 1px -1px 0 #fff, -1px 1px 0 #fff, 1px 1px 0 #fff;
+}
+
+.material-symbols-outlined {
+    font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+}
+
+.vertical-line {
+    border-left: 2px solid #000;
+    display: inline-block;
+    height: 20px;
+    margin: 0 10px;
+}
+
+.line-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 5px;
+    border-bottom: 1px solid #ddd;
+}
+
+.line-icon {
+    display: inline-block;
+    width: 25px;
+    height: 25px;
+    border-radius: 50%;
+    font-size: 14px;
+    font-weight: bold;
+    text-align: center;
+    line-height: 25px;
+}
+
+.material-icons {
+    font-family: 'Material Icons';
+    font-weight: normal;
+    font-style: normal;
+    display: inline-block;
+    line-height: 1;
+    text-transform: none;
+    letter-spacing: normal;
+    vertical-align: middle;
+}
+
+details {
+    margin-bottom: 20px;
+    border: 1.5px solid #e0e0e0;
+    border-radius: 8px;
+    overflow: hidden;
+}
+
+summary {
+    font-weight: 700;
+    color: var(--blue-primary);
+	cursor: pointer;
+    padding: 15px;
+    background-color: #f9f9f9;
+    border-bottom: 1.5px solid #e0e0e0;
+}
+
+summary:hover {
+    background-color: #f5f5f5;
+}
+
+details[open] summary {
+    background-color: #ebebeb;
+    color: var(--blue-primary);
+}
+
+details[open] {
+    border: 1.5px solid var(--blue-primary);
+}
+
+details div {
+    padding: 15px;
+    background-color: #ffffff;
+}
+
+/* Style pour désactiver les détails de la section */
+details[disabled] {
+    pointer-events: none; /* Empêche toute interaction */
+    opacity: 0.6; /* Réduit la visibilité pour indiquer que c'est désactivé */
+    cursor: not-allowed; /* Curseur "interdit" lorsqu'on survole */
+}
+
+/* --- Button Styling --- */
+button {
+    width: 100%;
+    margin-bottom: 15px;
+    padding: 10px;
+    font-size: 1rem;
+    background-color: var(--blue-primary);
+    color: white;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+
+button:hover {
+    background-color: #003d80;
+    transform: scale(1.01);
+}
+
+/* --- Boutons désactivés (disabled) --- */
+button:disabled {
+    background-color: #d3d3d3;
+    color: #a1a1a1;
+    cursor: not-allowed;
+    pointer-events: none;
+    transform: none;
+}
+
+button:disabled:hover {
+    background-color: #d3d3d3;
+}
+
+.checkbox-style {
+    margin-left: 10px;
+    transform: scale(1);
+    font-size: 1em;
+    background-color: transparent;
+    border: none;
+    vertical-align: middle;
+    appearance: none;
+    -webkit-appearance: none;
+    -moz-appearance: none;
+}
+
+/* Styles pour la responsivité */
+@media (max-width: 768px) {
+    #sidebar {
+        width: 100%;
+        height: auto;
+        position: relative;
+        border-right: none;
+    }
+
+    #map {
+        width: 100%;
+        height: 50vh;
+        float: none;
+    }
+
+    #toggleSidebarButton {
+        display: none;
+    }
+}
+
+.custom-icon {
+    width: 10px;
+    height: 10px;
+    background-color: white;
+    border: 2px solid black;
+    border-radius: 50%;
+}
+
+.custom-icon-hover {
+    background-color: yellow;
+    border: 3px solid black;
+}
+
+.tooltip-instructions {
+    font-size: 13px;
+    margin-left: 4px;
+    background-color: #fff9c4;
+    animation: blink 2s linear ;
+}
+
+@keyframes blink {
+    0%, 100% {
+        opacity: 1;
+    }
+    25%, 75% {
+        opacity: 0;
+        background-color: yellow;
+    }
+    50% {
+        opacity: 1;
+    }
+}
+
+.selected {
+    border: 1px solid red;
+    box-shadow: 0 0 3px red;
+    color: black;
+}
+
+.help-instructions {
+    font-family: 'Roboto', sans-serif;
+    color: #333;
+    font-weight: 200;
+}
+
+.csv-instructions p {
+    margin-bottom: 20px;
+    line-height: 1.6;
+}
+
+.csv-instructions ul {
+    list-style-type: disc;
+    padding-left: 20px;
+}
+
+.csv-instructions li {
+    margin-bottom: 10px;
+}
+
+#linesList button {
+    width: auto;
+    padding: 2.5px 5px;
+    font-size: 0.8rem;
+    background-color: white;
+    color: black;
+    border: 1px solid #ccc;
+    border-radius: 4px;
+    cursor: pointer;
+    margin: 5px 0;
+}
+
+#linesList button:hover {
+    background-color: #eee;
+}
+
+#linesList {
+    margin-top: -40px;
+    margin-left: -35px;
+    text-align: center;
+    margin-right: -36px;
+}
+
+#removeGeojson {
+    margin: 0;
+    padding: 0;
+    border: none;
+    background: none;
+    display: none;
+    cursor: pointer;
+    position: relative;
+}
+
+#removeGeojson span {
+    width: 95.5%;
+    margin-bottom: 15px;
+    padding: 10px;
+    font-size: 1rem;
+    background-color: var(--blue-primary);
+    color: white;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+
+#removeGeojson:hover span {
+    background-color: #003d80;
+    transform: scale(1.01);
+}
+
+#cancelDrawButton {
+    width: 100%;
+    margin-bottom: 15px;
+    padding: 10px;
+    font-size: 1rem;
+    background-color: #dc3545;
+    color: white;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+
+#cancelDrawButton:hover {
+    background-color: #c82333;
+    transform: scale(1.01);
+}
+
+#cancelDrawButton:disabled {
+    background-color: #d3d3d3;
+    color: #a1a1a1;
+    cursor: not-allowed;
+    pointer-events: none;
+    transform: none;
+}
+
+#cancelDrawButton:disabled:hover {
+    background-color: #d3d3d3;
+    transform: none;
+}
+
+/* Style spécifique pour le formulaire */
+#busLineForm {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    max-width: 100%;
+    margin: -25px auto 10px -15px;
+    font-family: 'Roboto', sans-serif;
+}
+
+/* Style des labels (texte "Numéro de ligne") */
+#busLineForm label {
+    font-size: 14px;
+    font-weight: bold;
+    color: var(--blue-primary);
+    white-space: nowrap;
+}
+
+/* Champ de saisie */
+#busLineForm input[type="text"] {
+    padding: 10px;
+    border: 1px solid #ccc;
+    border-radius: 5px;
+    font-size: 14px;
+    width: 80px;
+    box-sizing: border-box;
+    margin: 0;
+}
+
+#busLineForm input[type="text"]:focus {
+    border-color: #007bff;
+    box-shadow: 0 0 6px #007bff;
+    outline: none;
+}
+
+/* Bouton Afficher */
+#busLineForm button {
+    width: auto;
+    margin-top: 15px;
+    padding: 10px 15px;
+    background-color: var(--blue-primary);
+    color: white;
+    font-size: 14px;
+    font-weight: bold;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+    transition: background-color 0.3s ease-in-out, transform 0.2s ease-in-out;
+}
+
+#busLineForm button:hover {
+    background-color: #003d80;
+    transform: scale(1.02);
+}
+
+/* Fine barre grise */
+.separator-line {
+    height: 1px;
+    background-color: #ccc;
+    margin: 15px 0;
+    z-index: 9999;
+}
+
+.align-items {
+    display: flex;
+    align-items: center;
+}
+
+.align-items .material-symbols-outlined {
+    margin-right: 14px;
+}
+
+/* Assurez-vous que tous les <th> ont la même hauteur */
+th {
+    height: 40px;
+    box-sizing: border-box;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    table-layout: fixed;
+}
+
+.leaflet-popup-content {
+    font-family: 'Roboto', sans-serif; /* Utilisation d'une police moderne */
+    font-size: 14px;
+    color: #333; /* Couleur du texte */
+    padding: 10px;
+    background: #fff; /* Fond blanc pour un aspect épuré */
+    position: relative;
+    border-left: 2px solid transparent;
+    background-clip: padding-box;
+}
+
+.leaflet-popup-content::before {
+    content: '';
+    position: absolute;
+    top: 15px; /* Ajuster cette valeur pour aligner avec le début du texte */
+    left: 0;
+    width: 2px;
+    height: calc(100% - 20px); /* Ajuster cette valeur pour la hauteur souhaitée */
+    background: linear-gradient(to bottom, var(--blue-primary), rgba(0, 86, 179, 0));
+}
+
+.leaflet-popup-content strong {
+    display: inline-block; /* Transforme strong en inline-block pour appliquer ::first-letter */
+    color: #006ade;
+    font-size: 18px;
+}
+
+.leaflet-popup-content strong::first-letter {
+    font-size: 24px; /* Taille plus grande pour la première lettre */
+    font-weight: bold; /* Plus foncé */
+    color: var(--blue-primary); /* (Optionnel) Couleur différente */
+}
+
+/* Style global pour les popups entreprise */
+div.popup-entreprise {
+    font-family: Arial, sans-serif;
+    font-size: 12px; /* Texte compact */
+    color: #333; /* Couleur principale */
+    background-color: #fff; /* Fond blanc */
+    border: 1px solid #ccc;
+    border-radius: 4px;
+    padding: 10px;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15); /* Ombre subtile */
+}
+
+/* Titre (nom de l’entreprise) */
+div.popup-entreprise .popup-title {
+    font-size: 14px;
+    font-weight: bold;
+    margin-bottom: 8px;
+    color: #006ade;
+}
+
+/* Style des lignes */
+div.popup-entreprise .popup-row {
+    margin-bottom: 4px;
+}
+
+/* Liens spécifiques */
+div.popup-entreprise a {
+    color: #007BFF;
+    text-decoration: none;
+}
+
+div.popup-entreprise a:hover {
+    color: #0056b3;
+}
+
+/* Petite ligne de séparation */
+div.popup-entreprise hr {
+    margin: 8px 0;
+    border: none;
+    border-top: 1px solid #eee;
+}
+
+material-symbols-outlined left-icon
