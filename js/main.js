@@ -676,11 +676,12 @@ document.addEventListener("DOMContentLoaded", () => {
     lineLabel.style.display = "inline-block";
     lineLabel.style.verticalAlign = "middle";
 
-    const invisibleStopsCheckbox = document.createElement("input");
-    invisibleStopsCheckbox.type = "checkbox";
-    invisibleStopsCheckbox.checked = true;
-    invisibleStopsCheckbox.style.margin = "0";
-    invisibleStopsCheckbox.style.padding = "0";
+    const stopsRadioIcon = document.createElement("input");
+    stopsRadioIcon.type = "radio";
+    stopsRadioIcon.checked = true;
+    stopsRadioIcon.disabled = true;
+    stopsRadioIcon.style.margin = "0";
+    stopsRadioIcon.style.padding = "0";
 
     const stopsCheckbox = document.createElement("input");
     stopsCheckbox.type = "checkbox";
@@ -708,14 +709,12 @@ document.addEventListener("DOMContentLoaded", () => {
         modeIcon.style.opacity = "1";
         destinationLabel.style.opacity = "1";
         stopsCheckbox.disabled = false;
-        invisibleStopsCheckbox.disabled = false;
       } else {
         transitLineGroup.removeLayer(lineLayer);
         lineLabel.style.opacity = "0.3";
         modeIcon.style.opacity = "0.3";
         destinationLabel.style.opacity = "0.3";
         stopsCheckbox.disabled = true;
-        invisibleStopsCheckbox.disabled = true;
       }
     });
 
@@ -729,6 +728,13 @@ document.addEventListener("DOMContentLoaded", () => {
 
     deleteButton.addEventListener("click", () => {
       transitLineGroup.removeLayer(lineLayer);
+      removeMarkerChildrenFromLayer(lineLayer);
+
+      if (transitLineBufferLayer) {
+        map.removeLayer(transitLineBufferLayer);
+        transitLineBufferLayer = null;
+      }
+
       linesListTable.removeChild(row);
       if (linesListTable.children.length === 1) {
         const header = linesListTable.querySelector(".table-header");
@@ -747,7 +753,7 @@ document.addEventListener("DOMContentLoaded", () => {
     tdDestination.appendChild(destinationLabel);
 
     const tdStops = document.createElement("td");
-    tdStops.appendChild(invisibleStopsCheckbox);
+    tdStops.appendChild(stopsRadioIcon);
     tdStops.appendChild(stopsCheckbox);
 
     const tdDelete = document.createElement("td");
